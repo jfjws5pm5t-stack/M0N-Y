@@ -159,7 +159,11 @@ function lmsg(t){$('lmsg').textContent=t}
 function dots(){$('ldots').innerHTML=[0,1,2,3,4,5].map(i=>`<i class="${i<buf.length?'on':''}"></i>`).join('')}
 function renderLock(msg){const m={set1:'Crea tu PIN de 6 números',set2:'Repite el PIN',enter:'Mete tu PIN'}[mode];lmsg(msg||m);dots();
 $('lpad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-k="${k}" aria-label="${k==='⌫'?'Borrar':k}">${k}</button>`:'<span></span>').join('');
-$('lforg').textContent=mode==='enter'?'¿Olvidaste el PIN? Pídele a Claude un enlace nuevo.':'Se guarda cifrado solo en este móvil.'}
+$('lforg').innerHTML=(mode==='enter'&&LS.get('bets_fid',null)?'<button class="ghost" id="fid">Entrar con Face ID</button><br>':'')+(mode==='enter'?'¿Olvidaste el PIN? Pídele a Claude un enlace nuevo.':'Se guarda cifrado solo en este móvil.')}
+$('lforg').addEventListener('click',e=>{if(e.target.closest('#fid'))fidLogin()});
+async function fidEnroll(){try{const id=crypto.getRandomValues(new Uint8Array(16));const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Moneyy'},user:{id,name:'roger',displayName:'Roger'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});LS.set('bets_fid',{id:b64(new Uint8Array(cred.rawId))});return true}catch(e){return false}}
+async function fidLogin(){const f=LS.get('bets_fid',null);if(!f)return;try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(f.id)}],userVerification:'required',timeout:60000}});unlock()}catch(e){lmsg('Face ID no disponible. Usa el PIN')}}
+function fidOffer(){if(LS.get('bets_fid',null)||LS.get('bets_fid_no',0)||!window.PublicKeyCredential||!window.sheet)return;window.sheet('<h3 class="gta" style="color:var(--gold);-webkit-text-stroke:3px #000">¿Activar Face ID?</h3><div class="mut">Podrás entrar con la cara en vez del PIN. El PIN sigue funcionando siempre.</div><div class="btns" style="margin-top:14px"><button class="go" id="fyes">Activar</button><button class="no" id="fno">Ahora no</button></div>');$('fyes').onclick=async()=>{const ok=await fidEnroll();window.closeSheet();if(!ok)LS.set('bets_fid_no',1);window.toast(ok?'Face ID activado':'Este móvil no lo permite. Sigue con el PIN')};$('fno').onclick=()=>{LS.set('bets_fid_no',1);window.closeSheet()}}
 async function hashPin(pin,salt,it){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},k,256))}
 const fails=()=>LS.get('bets_fail',{n:0,until:0});
 function shake(){const k=document.querySelector('.lk');k.classList.remove('shake');void k.offsetWidth;k.classList.add('shake')}
@@ -180,7 +184,7 @@ try{const k=await crypto.subtle.importKey('raw',unb64u(key),'AES-GCM',false,['de
 const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(enc.iv)},k,unb64(enc.ct));
 window.__D=JSON.parse(new TextDecoder().decode(pt))}catch(e){lmsg('No se pudieron abrir los datos (clave incorrecta).');return}
 const mc=window.__D.mineClear||0;LS.set('bets_mine_v2',LS.get('bets_mine_v2',[]).filter(x=>x&&x.id>mc));
-ver=enc.iv;started=true;const s=document.createElement('script');s.text=$('appjs').textContent;document.body.appendChild(s)}
+ver=enc.iv;started=true;const s=document.createElement('script');s.text=$('appjs').textContent;document.body.appendChild(s);setTimeout(fidOffer,2000)}
 function unlock(){booted=true;document.body.classList.remove('locked');try{sessionStorage.setItem(SESS,String(Date.now()))}catch(e){}loadApp()}
 function relock(){try{sessionStorage.removeItem(SESS)}catch(e){}document.body.classList.add('locked');mode='enter';buf='';renderLock()}
 let hiddenAt=0;document.addEventListener('visibilitychange',async()=>{if(document.hidden){hiddenAt=Date.now();return}
@@ -188,7 +192,7 @@ if(hiddenAt&&Date.now()-hiddenAt>UNLOCK_MS){relock();return}
 if(started){const e=await fetchEnc();if(e&&e.iv!==ver)location.reload()}});
 document.addEventListener('pointerdown',()=>{if(!document.body.classList.contains('locked')){try{sessionStorage.setItem(SESS,String(Date.now()))}catch(e){}}},true);
 let sess=0;try{sess=+(sessionStorage.getItem(SESS)||0)}catch(e){}
-if(LS.get('mpin',null)){if(sess&&Date.now()-sess<UNLOCK_MS)unlock();else{mode='enter';renderLock()}}else{mode='set1';renderLock()}
+if(LS.get('mpin',null)){if(sess&&Date.now()-sess<UNLOCK_MS)unlock();else{mode='enter';renderLock();if(LS.get('bets_fid',null))setTimeout(fidLogin,400)}}else{mode='set1';renderLock()}
 })();
 </script>
 <script type="text/plain" id="appjs">
