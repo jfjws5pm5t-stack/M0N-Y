@@ -34,6 +34,28 @@ body{margin:0;color:var(--txt);font-family:var(--fb);font-size:16px;-webkit-text
 @keyframes pulse{50%{transform:scale(1.07)}}
 @keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-2.5deg)}75%{transform:rotate(2.5deg)}}
 .vault.idle .pile{animation:wob .9s ease-in-out infinite}
+
+/* caja fuerte abierta */
+.vault{transition:height .5s cubic-bezier(.2,.8,.3,1)}
+.vault.open{height:262px}
+.deco{position:absolute;inset:-6px;opacity:0;transition:opacity .7s;pointer-events:none;overflow:hidden;border-radius:20px}
+.vault.open .deco{opacity:1}
+.deco .glow{position:absolute;left:50%;top:46%;width:380px;height:380px;margin:-190px 0 0 -190px;background:radial-gradient(circle,rgba(125,224,107,.34),rgba(255,210,63,.16) 42%,transparent 70%);animation:breathe 3.2s ease-in-out infinite}
+.deco .rays{position:absolute;left:50%;top:46%;width:520px;height:520px;margin:-260px 0 0 -260px;background:repeating-conic-gradient(from 0deg,rgba(255,210,63,.09) 0 7deg,transparent 7deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 8%,transparent 64%);mask-image:radial-gradient(circle,#000 8%,transparent 64%);animation:spin 40s linear infinite}
+.deco .spark{position:absolute;left:0;right:0;bottom:0;width:100%;height:96px}
+.deco .coin{position:absolute;bottom:-22px;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3B0,#FFD23F 55%,#C8901A);border:2px solid #7a4d00;box-shadow:0 0 10px rgba(255,210,63,.7);animation:rise 6.5s linear infinite}
+.deco .sp{position:absolute;color:#FFF3B0;text-shadow:0 0 8px #FFD23F;animation:twink 2.2s ease-in-out infinite}
+.vault.open .amt{justify-content:flex-start;padding-top:34px;gap:10px}
+.vault.open .amt .gta{font-size:48px;text-shadow:0 0 26px rgba(125,224,107,.6)}
+.vrow{display:none;gap:7px;flex-wrap:wrap;justify-content:center;padding:0 6px}
+.vault.open .vrow{display:flex}
+.vrow span{background:rgba(20,8,40,.72);border:1.5px solid rgba(255,210,63,.45);border-radius:999px;padding:5px 11px;font:700 13px var(--fh);letter-spacing:.05em;color:#F3E7FF;backdrop-filter:blur(2px)}
+.vrow b{font-weight:800}
+@keyframes breathe{50%{transform:scale(1.12);opacity:.8}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{0%{transform:translateY(0) rotate(0);opacity:0}12%{opacity:1}100%{transform:translateY(-300px) rotate(360deg);opacity:0}}
+@keyframes twink{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.deco .glow,.deco .rays,.deco .coin,.deco .sp{animation:none}}
 .ghost{display:block;margin:6px auto 0;background:none;border:0;color:var(--mut);font:600 13px var(--fb);text-decoration:underline;padding:6px}
 .pillrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
 .stat{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:700 15px var(--fh);letter-spacing:.04em}
@@ -155,7 +177,7 @@ body:not(.locked) .lock{display:none}
 <div id="claude" class="sec"></div><div id="info" class="sec"></div>
 </div>
 <div class="nav" id="nav"></div><div class="toast" id="toast"></div><div class="sheet-bg" id="sbg"><div class="sheet" id="sheet"></div></div>
-<script>var BUILD_ID="1796823371";(function(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/BUILD_ID="(\d+)"/);if(m&&m[1]!==BUILD_ID){var k='bets_upd';if(sessionStorage.getItem(k)===m[1])return;sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})()</script>
+<script>var BUILD_ID="1796825364";(function(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/BUILD_ID="(\d+)"/);if(m&&m[1]!==BUILD_ID){var k='bets_upd';if(sessionStorage.getItem(k)===m[1])return;sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})()</script>
 <script>
 (function(){
 const $=s=>document.getElementById(s);
@@ -251,8 +273,14 @@ const pth=cum.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('
 let g='';[mx,mn].forEach(v=>{g+=`<line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.18)" stroke-dasharray="2 4"/><text x="${x0+2}" y="${Y(v)-4}" fill="#C2A6D6" font-size="11">${Math.round(v)} €</text>`});
 const lab=[0,Math.floor(lx/2),lx].map(i=>`<text x="${i===0?x0:i===lx?x1:X(i)}" y="${H-4}" text-anchor="${i===0?'start':i===lx?'end':'middle'}" fill="#C2A6D6" font-size="11">${days[i][0].slice(8)}/${days[i][0].slice(5,7)}</text>`).join('');
 return {svg:`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolución del beneficio por día"><defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DE06B" stop-opacity=".45"/><stop offset="1" stop-color="#7DE06B" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#gf)"/><path d="${pth}" fill="none" stroke="#7DE06B" stroke-width="2.6" stroke-linejoin="round"/><circle cx="${X(lx)}" cy="${Y(cum[lx])}" r="5" fill="#FFD23F" stroke="#000" stroke-width="2"/>${lab}</svg>`,sum:cum[lx],X,Y,cum,days}}
+function decoHTML(){const ds=D.days,n=Math.min(30,ds.length);const cum=[];let c=0;ds.slice(-n).forEach(d=>{c+=d[1];cum.push(c)});const mx=Math.max(...cum),mn=Math.min(...cum);const Y=v=>8+(mx-v)/((mx-mn)||1)*68,X=i=>i/(cum.length-1||1)*400;const p=cum.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+const coins=[8,22,37,53,68,82,93].map((l,i)=>`<i class="coin" style="left:${l}%;animation-delay:${(i*0.9).toFixed(1)}s;animation-duration:${5.5+(i%3)}s"></i>`).join('');
+const sps=[[12,18,14],[84,22,12],[70,66,16],[24,70,11],[50,10,13]].map((q,i)=>`<span class="sp" style="left:${q[0]}%;top:${q[1]}%;font-size:${q[2]}px;animation-delay:${(i*.45).toFixed(2)}s">✦</span>`).join('');
+return `<div class="rays"></div><div class="glow"></div><svg class="spark" viewBox="0 0 400 96" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DE06B" stop-opacity=".42"/><stop offset="1" stop-color="#7DE06B" stop-opacity="0"/></linearGradient></defs><path d="${p}L400 96L0 96Z" fill="url(#sg)"/><path d="${p}" fill="none" stroke="#7DE06B" stroke-width="2.2" stroke-linejoin="round" opacity=".9"/></svg>${coins}${sps}`}
+function vrowHTML(){const ds=D.days,w=ds.slice(-7).reduce((a,d)=>a+d[1],0);let best=ds[0];ds.forEach(d=>{if(d[1]>best[1])best=d});let st=0;for(let i=ds.length-1;i>=0&&ds[i][1]>0;i--)st++;
+return `<span>Hoy <b class="${cl(dayB(TODAY))}">${eur0(dayB(TODAY))}</b></span><span>7 días <b class="${cl(w)}">${eur0(w)}</b></span><span>Mejor día <b class="pos">${eur0(best[1])}</b></span>`+(st>1?`<span>🔥 ${st} días seguidos</span>`:'')}
 const bills=POS.map((p,i)=>`<div class="bill" data-i="${i}" style="transform:translate(${p[0]}px,${p[1]}px) rotate(${p[2]}deg);z-index:${i}"><svg viewBox="0 0 200 92"><use href="#bill"/></svg></div>`).join('');
-$('inicio').innerHTML=`<div class="card"><div class="lbl">Beneficio total</div><div class="vault idle" id="vault"><div class="amt" aria-live="polite"><span class="gta" id="amt" style="opacity:0">${eur(TOTAL,1)}</span></div><div class="pile" id="pile">${bills}</div><div class="hint" id="hint">¡TOCA!</div></div><button class="ghost" id="rev">Mostrar</button><div class="pillrow"><span class="stat">ROI <b class="${cl(roi)}">${pct(roi)}</b></span></div></div>
+$('inicio').innerHTML=`<div class="card"><div class="lbl">Beneficio total</div><div class="vault idle" id="vault"><div class="deco" id="deco">${decoHTML()}</div><div class="amt" aria-live="polite"><span class="gta" id="amt" style="opacity:0">${eur(TOTAL,1)}</span><div class="vrow" id="vrow">${vrowHTML()}</div></div><div class="pile" id="pile">${bills}</div><div class="hint" id="hint">¡TOCA!</div></div><button class="ghost" id="rev">Mostrar</button><div class="pillrow"><span class="stat">ROI <b class="${cl(roi)}">${pct(roi)}</b></span></div></div>
 <div class="card" id="resumen"></div><button class="card tap" id="ayer" style="width:100%;text-align:left;margin-bottom:12px;padding:10px 16px"></button><div class="tiles"><button class="tile" data-go="hoy"><div class="lbl">Hoy</div><div class="gta ${cl(dayB(TODAY))}">${eur0(dayB(TODAY))}</div><small>Ayer ${eur0(dayB(AYER))}</small></button><button class="tile" data-go="acierto"><div class="lbl">Acierto</div><div class="gta" style="color:var(--txt)">${(G/res.length*100).toFixed(0)}%</div><small>${G} de ${res.length}</small></button><button class="tile" data-go="juego"><div class="lbl">En juego</div><div class="gta wait" id="tjuego"></div><small id="tjn"></small></button></div>
 <div class="card"><div class="lbl">Evolución</div><div class="chips range" id="rng"><button class="chip" data-n="7">7 días</button><button class="chip" data-n="30">30 días</button><button class="chip on" data-n="0">Todo</button></div><div class="cro" id="cro"></div><div id="cv" style="touch-action:pan-y"></div><div class="mut" id="csum" style="font-size:15px;margin-top:4px"></div></div>
 <div class="split"><div class="card"><div class="lbl">Banca</div><div class="gta" style="font-size:26px;margin-top:8px;color:var(--txt);-webkit-text-stroke:4px #000">${eur0(bancaCasas+D.transit)}</div></div><div class="card"><div class="lbl">Reparto 50/50</div><div style="margin-top:8px;font-size:17px;line-height:1.8">Roger <b class="${cl(TOTAL)}">${eur0(TOTAL/2)}</b><br>Alfonso <b class="${cl(TOTAL)}">${eur0(TOTAL/2)}</b></div></div></div>
@@ -273,8 +301,8 @@ document.querySelector('.tiles').onclick=e=>{const b=e.target.closest('[data-go]
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function count(){if(reduce){amt.textContent=eur(TOTAL,1);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1100),e=1-Math.pow(1-k,3);amt.textContent=eur(TOTAL*e,1);if(k<1)requestAnimationFrame(f)})(t0)}
 function fly(n){for(let i=0;i<n&&gone<els.length;i++){const b=els[els.length-1-gone];gone++;const a=Math.random()*Math.PI*2,d=170+Math.random()*80;b.style.transform=`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-40}px) rotate(${(Math.random()-.5)*160}deg)`;b.classList.add('fly')}if(gone>=els.length&&!open)reveal()}
-function reveal(){open=true;amt.style.opacity=1;hint.style.display='none';v.classList.remove('idle');count();rev.textContent='Tapar';try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
-function cover(){open=false;gone=0;els.forEach((b,i)=>{b.classList.remove('fly');const p=POS[i];b.style.transform=`translate(${p[0]}px,${p[1]}px) rotate(${p[2]}deg)`});amt.style.opacity=0;hint.style.display='';v.classList.add('idle');rev.textContent='Mostrar'}
+function reveal(){open=true;v.classList.add('open');amt.style.opacity=1;hint.style.display='none';v.classList.remove('idle');count();rev.textContent='Tapar';try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+function cover(){open=false;v.classList.remove('open');gone=0;els.forEach((b,i)=>{b.classList.remove('fly');const p=POS[i];b.style.transform=`translate(${p[0]}px,${p[1]}px) rotate(${p[2]}deg)`});amt.style.opacity=0;hint.style.display='';v.classList.add('idle');rev.textContent='Mostrar'}
 function move(x){if(open)return;if(last===null){last=x;return}const dx=x-last;last=x;if(!dx)return;const d=dx>0?1:-1;if(d===dir)run+=Math.abs(dx);else{if(run>22){v.classList.remove('idle');hint.style.opacity=0;fly(2)}dir=d;run=Math.abs(dx)}}
 let sx=0,sy=0;v.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});v.addEventListener('pointerup',e=>{if(Math.abs(e.clientX-sx)<12&&Math.abs(e.clientY-sy)<12){open?cover():fly(els.length)}});
 rev.onclick=()=>{open?cover():fly(els.length)};
