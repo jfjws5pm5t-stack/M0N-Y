@@ -82,6 +82,17 @@ body{margin:0;color:var(--txt);font-family:var(--fb);font-size:16px;-webkit-text
 .mini div{background:var(--card2);border-radius:12px;padding:9px 10px}.mini small{display:block;color:var(--mut);font:700 12px var(--fh);letter-spacing:.1em;text-transform:uppercase}.mini b{font:700 20px var(--fh);display:block;margin-top:2px}
 .tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl th{color:var(--mut);font:700 12px var(--fh);letter-spacing:.1em;text-transform:uppercase;text-align:right;padding:4px 2px 8px}.tbl td{text-align:right;padding:10px 2px;border-top:1px solid rgba(255,255,255,.1)}.tbl th:first-child,.tbl td:first-child{text-align:left}
 .where{display:flex;flex-direction:column;gap:10px;font-size:15px}.where div{display:flex;justify-content:space-between;gap:10px}.where span{color:var(--mut);text-align:right}
+/* cuotas */
+.todo .alt{padding:9px 12px;font-size:15px}
+.todo .r3 .ev{white-space:nowrap;font-size:15px;padding:8px 10px}
+
+.qh,.qr{display:grid;grid-template-columns:1.3fr 1.1fr .7fr 1fr;gap:6px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.1)}
+.qh{font:700 11px var(--fh);letter-spacing:.08em;color:var(--mut);border-top:0}
+.qr b{font-size:16px}.qr.off{opacity:.55}
+.qc{font:700 22px var(--fh);color:var(--txt)}.qc.ok{color:var(--cash)}
+.qc em{font:700 10px var(--fh);color:var(--gold);letter-spacing:.06em;margin-left:4px;font-style:normal}
+.card.alq{border-color:var(--gold);background:rgba(255,200,60,.08)}
+.aq{margin-top:8px;font-size:15px}.aq small{display:block;color:var(--mut);font-size:12px}
 /* crafteo */
 .cseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;background:rgba(0,0,0,.25);border-radius:16px;padding:4px}
 .cseg button{border:0;background:none;color:var(--mut);border-radius:12px;padding:9px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -194,7 +205,7 @@ body:not(.locked) .lock{display:none}
 <div id="claude" class="sec"></div><div id="info" class="sec"></div>
 </div>
 <div class="nav" id="nav"></div><div class="toast" id="toast"></div><div class="sheet-bg" id="sbg"><div class="sheet" id="sheet"></div></div>
-<script>var BUILD_ID="1796832237";(function(){function chk(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/BUILD_ID="(\d+)"/);if(m&&m[1]!==BUILD_ID){var k='bets_upd';if(sessionStorage.getItem(k)===m[1])return;sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}}
+<script>var BUILD_ID="1796832591";(function(){function chk(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/BUILD_ID="(\d+)"/);if(m&&m[1]!==BUILD_ID){var k='bets_upd';if(sessionStorage.getItem(k)===m[1])return;sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}}
 chk();window.__nextChk=Date.now()+300000;setInterval(function(){window.__nextChk=Date.now()+300000;chk()},300000)})()</script>
 <script>
 (function(){
@@ -335,6 +346,15 @@ const falta=t=>Math.max(0,t.obj-yaOf(t));
 function sweep(){let ch=false;TODO.forEach(t=>{const ms=tOf(t);if(!hs[t.j]&&ms&&ms<=Date.now()){hs[t.j]='closed';ch=true}});if(ch){save();hacer()}return ch}
 let cs='apostar';
 const BT=5*60000;
+let als=LS.get('als_v1',[]);
+const HOUSES5=['Bet365','bwin','Betfair','Winamax','Interwetten'];
+const agoTxt=ms=>{const m=Math.max(0,Math.round((Date.now()-ms)/60000));return m<1?'ahora':m<60?'hace '+m+' min':'hace '+Math.floor(m/60)+' h'};
+function cuotasSheet(t){const o=(D.odds||{})[t.j],H=(o&&o.houses)||{};const best=Math.max(0,...HOUSES5.map(h=>H[h]&&!H[h].ex?H[h].c:0));
+const rows=HOUSES5.map(h=>{const x=H[h];return x?`<div class="qr"><b>${h}${x.ex?' <small>(exchange)</small>':''}</b><span class="qc ${x.c>=t.min?'ok':''}">${cf(x.c.toFixed(2))}${x.c===best&&!x.ex?' <em>MEJOR</em>':''}</span><span class="mut">${cf(x.r.toFixed(2))}</span><span class="mut">${agoTxt(o.t)}</span></div>`:`<div class="qr off"><b>${h}</b><span>—</span><span></span><span class="mut">${h==='Interwetten'?'sin fuente · mírala tú':'no la tiene'}</span></div>`}).join('');
+const nota=!o?'Aún no he mirado las cuotas de este partido.':!o.fx?'Este partido no está en la fuente de cuotas (los ITF suelen faltar). Mira las casas tú.':'';
+sheet(`<h3 class="gta" style="color:var(--gold);-webkit-text-stroke:3px #000">Cuotas ahora</h3><div style="margin:4px 0 10px"><b>${esc(t.j)}</b> <span class="mut">vs ${esc(t.rival)}</span></div>${nota?`<div class="mut" style="margin-bottom:10px">${nota}</div>`:''}<div class="qh"><span>CASA</span><span>CUOTA</span><span>RIVAL</span><span></span></div>${rows}<div class="mut" style="font-size:13px;margin-top:10px">Recomendada ${cf(t.cuota.toFixed(2))} · mínimo ${cf(t.min.toFixed(2))} (en verde si llega)${o&&o.t?' · actualizado '+agoTxt(o.t):''}</div><div class="btns" style="grid-template-columns:1fr"><button class="no" data-close="1">Cerrar</button></div>`)}
+function alertsHTML(){const A=(D.alerts||[]).filter(a=>!als.includes(a.id)&&TODO.some(t=>t.j===a.j&&!hs[t.j])).slice(-6).reverse();if(!A.length)return '';
+return `<div class="card alq"><div class="lbl">🔔 Novedades de cuotas</div>${A.map(a=>`<div class="aq">${esc(a.text)}<small>${agoTxt(a.t)}</small></div>`).join('')}<button class="go" data-alok="1" style="margin-top:10px;width:100%">Vale, visto</button></div>`}
 function directoL(){const m={};pendAll().forEach(b=>{const k=b.g||b.p;(m[k]=m[k]||{g:k,i:0,h:{},t:b.t||'',ms:0}).i+=b.i;m[k].h[b.h]=1;if(b.t&&!m[k].t)m[k].t=b.t;const td=TODO.find(x=>x.j===k);if(td&&tOf(td))m[k].ms=tOf(td)});
 return Object.values(m).filter(x=>!x.ms||x.ms<=Date.now()+60000).sort((a,b)=>(b.ms||0)-(a.ms||0))}
 function directoHTML(L){if(!L.length)return '<div class="card mut">Ahora mismo no hay nada en directo.</div>';const now=Date.now();
@@ -343,16 +363,18 @@ function freshTxt(){const g=D.gen||0;if(!g)return '';const a=Math.max(0,Math.flo
 function hacer(){const act=TODO.filter(t=>!hs[t.j]).sort((a,b)=>(tOf(a)||9e15)-(tOf(b)||9e15));const cer=TODO.filter(t=>hs[t.j]==='closed'||hs[t.j]==='skip');const hechas=mine.filter(x=>x.j);
 const mk=t=>{const ms=tOf(t),f=falta(t),p=Math.min(100,yaOf(t)/t.obj*100),i=TODO.indexOf(t);
 return `<div class="card todo"><div class="r1"><span class="pill">${esc(t.bot)}</span><button class="when" data-hora="${i}">${ms?`${hhmm(ms)} · <span class="cd ${lcls(ms)}" data-j="${esc(t.j)}">${left(ms)}</span>`:'⏰ Poner hora'}</button></div><div class="r2"><div style="min-width:0"><h3 data-copy="${esc(t.j)}">${esc(t.j)}</h3><div class="tn">vs ${esc(t.rival)}</div><div class="tn">${esc(t.tt)}</div></div><div class="cbox"><b style="color:var(--txt)">${t.cuota?cf(t.cuota.toFixed(2)):'—'}</b><small>mín ${cf(t.min.toFixed(2))}</small></div></div>
-<div class="r3"><div class="ev">Faltan ${eur(f)}</div><button class="alt" data-a="${i}">Dónde</button></div><div class="altl" id="alt${i}"><ol>${t.donde.map(d=>`<li>${esc(d)}</li>`).join('')}</ol></div>
+<div class="r3"><div class="ev">Faltan ${eur(f)}</div><div style="display:flex;gap:8px"><button class="alt" data-q="${i}">Cuotas</button><button class="alt" data-a="${i}">Dónde</button></div></div><div class="altl" id="alt${i}"><ol>${t.donde.map(d=>`<li>${esc(d)}</li>`).join('')}</ol></div>
 <div class="prog"><i style="width:${p}%"></i></div><div class="r4"><span>Ya tienes <b>${eur(yaOf(t))}</b> de <b>${eur(t.obj)}</b></span></div>
 <div class="btns"><button class="go" data-ok="${i}">+ Completar</button><button class="no" data-skip="${i}">Dejar así</button></div></div>`};
 const apo=act.filter(t=>yaOf(t)<=0),par=act.filter(t=>yaOf(t)>0),dir=directoL();
 const tile=(k,n,l)=>`<button data-cs="${k}" class="${cs===k?'on':''}"><b>${n}</b><span>${l}</span></button>`;
 const body=cs==='apostar'?(apo.map(mk).join('')||'<div class="card mut">No queda nada por apostar.</div>'):cs==='parciales'?(par.map(mk).join('')||'<div class="card mut">No hay apuestas a medias.</div>'):directoHTML(dir);
 const tot=cs==='apostar'?apo.reduce((a,t)=>a+falta(t),0):cs==='parciales'?par.reduce((a,t)=>a+falta(t),0):dir.reduce((a,x)=>a+x.i,0);
-$('hacer').innerHTML=`<div id="alertah"></div><div class="card crafteo"><div class="lbl">Crafteo</div><div class="cseg">${tile('apostar',apo.length,'Por apostar')}${tile('parciales',par.length,'Por rellenar')}${tile('directo',dir.length,'En directo')}</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px"><span class="gta" style="font-size:30px;color:var(--gold)">${eur(tot)}</span><span class="mut">${cs==='directo'?'en juego':'faltan'}</span></div><div class="fresh" id="fresh">${freshTxt()}</div></div>${body}${(cer.length||hechas.length)?`<div class="split">${hechas.length?`<button class="card tap closed" data-hec="1"><span class="lbl">Hechas (${hechas.length})</span></button>`:'<span></span>'}${cer.length?`<button class="card tap closed" data-cer="1"><span class="lbl">Cerradas (${cer.length})</span></button>`:'<span></span>'}</div>`:''}`}
+$('hacer').innerHTML=`<div id="alertah"></div>${alertsHTML()}<div class="card crafteo"><div class="lbl">Crafteo</div><div class="cseg">${tile('apostar',apo.length,'Por apostar')}${tile('parciales',par.length,'Por rellenar')}${tile('directo',dir.length,'En directo')}</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px"><span class="gta" style="font-size:30px;color:var(--gold)">${eur(tot)}</span><span class="mut">${cs==='directo'?'en juego':'faltan'}</span></div><div class="fresh" id="fresh">${freshTxt()}</div></div>${body}${(cer.length||hechas.length)?`<div class="split">${hechas.length?`<button class="card tap closed" data-hec="1"><span class="lbl">Hechas (${hechas.length})</span></button>`:'<span></span>'}${cer.length?`<button class="card tap closed" data-cer="1"><span class="lbl">Cerradas (${cer.length})</span></button>`:'<span></span>'}</div>`:''}`}
 $('hacer').onclick=e=>{const T=TODO;
 const q=e.target.closest('[data-cs]');if(q){cs=q.dataset.cs;hacer();return}
+const qo=e.target.closest('[data-q]');if(qo){cuotasSheet(T[+qo.dataset.q]);return}
+if(e.target.closest('[data-alok]')){(D.alerts||[]).forEach(a=>{if(!als.includes(a.id))als.push(a.id)});LS.set('als_v1',als.slice(-200));hacer();return}
 const a=e.target.closest('[data-a]');if(a){$('alt'+a.dataset.a).classList.toggle('on');return}
 const c=e.target.closest('[data-copy]');if(c){try{navigator.clipboard.writeText(c.dataset.copy).then(()=>toast('Copiado: '+c.dataset.copy),()=>toast('No se pudo copiar'))}catch(x){toast('No se pudo copiar')}return}
 const o=e.target.closest('[data-ok]');if(o){completar(T[+o.dataset.ok]);return}
