@@ -94,9 +94,9 @@ body{margin:0;color:var(--txt);font-family:var(--fb);font-size:16px;-webkit-text
 .card.alq{border-color:var(--gold);background:rgba(255,200,60,.08)}
 .aq{margin-top:8px;font-size:15px}.aq small{display:block;color:var(--mut);font-size:12px}
 /* crafteo */
-.cseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;background:rgba(0,0,0,.25);border-radius:16px;padding:4px}
+.cseg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;background:rgba(0,0,0,.25);border-radius:16px;padding:4px}
 .cseg button{border:0;background:none;color:var(--mut);border-radius:12px;padding:9px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.cseg button b{font:700 26px var(--fh);color:var(--txt)}
+.cseg button b{font:700 24px var(--fh);color:var(--txt)}
 .cseg button span{font:700 11px var(--fh);letter-spacing:.05em;text-transform:uppercase}
 .cseg button.on{background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px var(--gold)}
 .cseg button.on b{color:var(--gold)}
@@ -205,7 +205,7 @@ body:not(.locked) .lock{display:none}
 <div id="claude" class="sec"></div><div id="info" class="sec"></div>
 </div>
 <div class="nav" id="nav"></div><div class="toast" id="toast"></div><div class="sheet-bg" id="sbg"><div class="sheet" id="sheet"></div></div>
-<script>var BUILD_ID="1796839642";(function(){function chk(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/BUILD_ID="(\d+)"/);if(m&&m[1]!==BUILD_ID){var k='bets_upd';if(sessionStorage.getItem(k)===m[1])return;sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}}
+<script>var BUILD_ID="1796839917";(function(){function chk(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/BUILD_ID="(\d+)"/);if(m&&m[1]!==BUILD_ID){var k='bets_upd';if(sessionStorage.getItem(k)===m[1])return;sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}}
 chk();window.__nextChk=Date.now()+300000;setInterval(function(){window.__nextChk=Date.now()+300000;chk()},300000)})()</script>
 <script>
 (function(){
@@ -355,10 +355,11 @@ const nota=!o?'Aún no he mirado las cuotas de este partido.':!o.fx?'Este partid
 sheet(`<h3 class="gta" style="color:var(--gold);-webkit-text-stroke:3px #000">Cuotas ahora</h3><div style="margin:4px 0 10px"><b>${esc(t.j)}</b> <span class="mut">vs ${esc(t.rival)}</span></div>${nota?`<div class="mut" style="margin-bottom:10px">${nota}</div>`:''}<div class="qh"><span>CASA</span><span>CUOTA</span><span>RIVAL</span><span></span></div>${rows}<div class="mut" style="font-size:13px;margin-top:10px">Recomendada ${cf(t.cuota.toFixed(2))} · mínimo ${cf(t.min.toFixed(2))} (en verde si llega)${o&&o.t?' · actualizado '+agoTxt(o.t):''}</div><div class="btns" style="grid-template-columns:1fr"><button class="no" data-close="1">Cerrar</button></div>`)}
 function alertsHTML(){const A=(D.alerts||[]).filter(a=>!als.includes(a.id)&&TODO.some(t=>t.j===a.j&&!hs[t.j])).slice(-6).reverse();if(!A.length)return '';
 return `<div class="card alq"><div class="lbl">🔔 Novedades de cuotas</div>${A.map(a=>`<div class="aq">${esc(a.text)}<small>${agoTxt(a.t)}</small></div>`).join('')}<button class="go" data-alok="1" style="margin-top:10px;width:100%">Vale, visto</button></div>`}
-function directoL(){const m={};pendAll().forEach(b=>{const k=b.g||b.p;(m[k]=m[k]||{g:k,i:0,h:{},t:b.t||'',ms:0}).i+=b.i;m[k].h[b.h]=1;if(b.t&&!m[k].t)m[k].t=b.t;const td=TODO.find(x=>x.j===k);if(td&&tOf(td))m[k].ms=tOf(td)});
-return Object.values(m).filter(x=>!x.ms||x.ms<=Date.now()+60000).sort((a,b)=>(b.ms||0)-(a.ms||0))}
-function directoHTML(L){if(!L.length)return '<div class="card mut">Ahora mismo no hay nada en directo.</div>';const now=Date.now();
-return L.map(x=>{const live=x.ms&&x.ms<=now;return `<div class="card live"><div class="r1"><span class="pill">${Object.keys(x.h).map(esc).join(' · ')}</span><span class="lv ${live?'on':''}">${live?'<i></i>EN DIRECTO':'EN JUEGO'}</span></div><div class="r2"><div style="min-width:0"><h3 data-copy="${esc(x.g)}">${esc(x.g)}</h3><div class="tn">${esc(x.t||'')}${x.ms?' · empezó '+hhmm(x.ms):' · sin hora'}</div></div><div class="cbox"><b class="wait" style="font-size:22px">${eur(x.i)}</b><small>apostado</small></div></div></div>`}).join('')}
+function directoL(){const m={};const H=(D.hrs||[]);pendAll().forEach(b=>{const k=b.g||b.p;(m[k]=m[k]||{g:k,i:0,h:{},t:b.t||'',ms:0}).i+=b.i;m[k].h[b.h]=1;if(b.t&&!m[k].t)m[k].t=b.t;const td=TODO.find(x=>x.j===k)||H.find(x=>x.j===k);if(td&&!m[k].ms){const v=tOf(td);if(v)m[k].ms=v}if(td&&!m[k].t)m[k].t=td.tt||''});return Object.values(m)}
+function liveL(L){return L.filter(x=>x.ms&&x.ms<=Date.now()).sort((a,b)=>b.ms-a.ms)}
+function waitL(L){return L.filter(x=>!x.ms||x.ms>Date.now()).sort((a,b)=>(a.ms||9e15)-(b.ms||9e15))}
+function directoHTML(L,mode){if(!L.length)return '<div class="card mut">'+(mode==='w'?'No hay apuestas hechas esperando a empezar.':'Ahora mismo no hay nada en directo.')+'</div>';
+return L.map(x=>{const live=mode!=='w';return `<div class="card live"><div class="r1"><span class="pill">${Object.keys(x.h).map(esc).join(' · ')}</span><span class="lv ${live?'on':''}">${live?'<i></i>EN DIRECTO':'APOSTADA'}</span></div><div class="r2"><div style="min-width:0"><h3 data-copy="${esc(x.g)}">${esc(x.g)}</h3><div class="tn">${esc(x.t||'')}${x.ms?(live?' · empezó '+hhmm(x.ms):' · empieza '+hhmm(x.ms)):' · sin hora'}</div></div><div class="cbox"><b class="wait" style="font-size:22px">${eur(x.i)}</b><small>apostado</small></div></div></div>`}).join('')}
 function freshTxt(){const g=D.gen||0;if(!g)return '';const a=Math.max(0,Math.floor((Date.now()-g)/60000));const nx=window.__nextChk?Math.max(0,Math.ceil((window.__nextChk-Date.now())/1000)):0;return `Datos de hace ${a<1?'menos de 1 min':a<60?a+' min':Math.floor(a/60)+' h '+(a%60)+' min'} · revisa novedades en ${Math.floor(nx/60)}:${String(nx%60).padStart(2,'0')}`}
 function hacer(){const act=TODO.filter(t=>!hs[t.j]).sort((a,b)=>(tOf(a)||9e15)-(tOf(b)||9e15));const cer=TODO.filter(t=>hs[t.j]==='closed'||hs[t.j]==='skip');const hechas=mine.filter(x=>x.j);
 const mk=t=>{const ms=tOf(t),f=falta(t),p=Math.min(100,yaOf(t)/t.obj*100),i=TODO.indexOf(t);
@@ -366,11 +367,11 @@ return `<div class="card todo"><div class="r1"><span class="pill">${esc(t.bot)}<
 <div class="r3"><div class="ev">Faltan ${eur(f)}</div><div style="display:flex;gap:8px"><button class="alt" data-q="${i}">Cuotas</button><button class="alt" data-a="${i}">Dónde</button></div></div><div class="altl" id="alt${i}"><ol>${t.donde.map(d=>`<li>${esc(d)}</li>`).join('')}</ol></div>
 <div class="prog"><i style="width:${p}%"></i></div><div class="r4"><span>Ya tienes <b>${eur(yaOf(t))}</b> de <b>${eur(t.obj)}</b></span></div>
 <div class="btns"><button class="go" data-ok="${i}">+ Completar</button><button class="no" data-skip="${i}">Dejar así</button></div></div>`};
-const apo=act.filter(t=>yaOf(t)<=0),par=act.filter(t=>yaOf(t)>0),dir=directoL();
+const apo=act.filter(t=>yaOf(t)<=0),par=act.filter(t=>yaOf(t)>0),dirAll=directoL(),dir=liveL(dirAll),wt=waitL(dirAll);
 const tile=(k,n,l)=>`<button data-cs="${k}" class="${cs===k?'on':''}"><b>${n}</b><span>${l}</span></button>`;
-const body=cs==='apostar'?(apo.map(mk).join('')||'<div class="card mut">No queda nada por apostar.</div>'):cs==='parciales'?(par.map(mk).join('')||'<div class="card mut">No hay apuestas a medias.</div>'):directoHTML(dir);
-const tot=cs==='apostar'?apo.reduce((a,t)=>a+falta(t),0):cs==='parciales'?par.reduce((a,t)=>a+falta(t),0):dir.reduce((a,x)=>a+x.i,0);
-$('hacer').innerHTML=`<div id="alertah"></div>${alertsHTML()}<div class="card crafteo"><div class="lbl">Crafteo</div><div class="cseg">${tile('apostar',apo.length,'Por apostar')}${tile('parciales',par.length,'Por rellenar')}${tile('directo',dir.length,'En directo')}</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px"><span class="gta" style="font-size:30px;color:var(--gold)">${eur(tot)}</span><span class="mut">${cs==='directo'?'en juego':'faltan'}</span></div><div class="fresh" id="fresh">${freshTxt()}</div></div>${body}${(cer.length||hechas.length)?`<div class="split">${hechas.length?`<button class="card tap closed" data-hec="1"><span class="lbl">Hechas (${hechas.length})</span></button>`:'<span></span>'}${cer.length?`<button class="card tap closed" data-cer="1"><span class="lbl">Cerradas (${cer.length})</span></button>`:'<span></span>'}</div>`:''}`}
+const body=cs==='apostar'?(apo.map(mk).join('')||'<div class="card mut">No queda nada por apostar.</div>'):cs==='parciales'?(par.map(mk).join('')||'<div class="card mut">No hay apuestas a medias.</div>'):cs==='apostadas'?directoHTML(wt,'w'):directoHTML(dir);
+const tot=cs==='apostar'?apo.reduce((a,t)=>a+falta(t),0):cs==='parciales'?par.reduce((a,t)=>a+falta(t),0):(cs==='apostadas'?wt:dir).reduce((a,x)=>a+x.i,0);
+$('hacer').innerHTML=`<div id="alertah"></div>${alertsHTML()}<div class="card crafteo"><div class="lbl">Crafteo</div><div class="cseg">${tile('apostar',apo.length,'Por apostar')}${tile('parciales',par.length,'Por rellenar')}${tile('apostadas',wt.length,'Apostadas')}${tile('directo',dir.length,'En directo')}</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px"><span class="gta" style="font-size:30px;color:var(--gold)">${eur(tot)}</span><span class="mut">${cs==='directo'||cs==='apostadas'?'en juego':'faltan'}</span></div><div class="fresh" id="fresh">${freshTxt()}</div></div>${body}${(cer.length||hechas.length)?`<div class="split">${hechas.length?`<button class="card tap closed" data-hec="1"><span class="lbl">Hechas (${hechas.length})</span></button>`:'<span></span>'}${cer.length?`<button class="card tap closed" data-cer="1"><span class="lbl">Cerradas (${cer.length})</span></button>`:'<span></span>'}</div>`:''}`}
 $('hacer').onclick=e=>{const T=TODO;
 const q=e.target.closest('[data-cs]');if(q){cs=q.dataset.cs;hacer();return}
 const qo=e.target.closest('[data-q]');if(qo){cuotasSheet(T[+qo.dataset.q]);return}
