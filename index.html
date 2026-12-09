@@ -164,12 +164,12 @@ const unb64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 const unb64u=x=>unb64(x.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((x.length+3)%4));
 const SESS='bets_ok',UNLOCK_MS=3*60*1000;
 let mode='enter',buf='',first='',booted=false,started=false,ver='';
-const hm=location.hash||'';
+const hm=location.hash||'';{const mp=LS.get('mpin',null);if(mp&&mp.n!==4)LS.del('mpin')}
 const mk=hm.match(/k=([\w-]+)/);if(mk)LS.set('mk',mk[1]);
 if(/reset=1/.test(hm))LS.del('mpin');
 function lmsg(t){$('lmsg').textContent=t}
-function dots(){$('ldots').innerHTML=[0,1,2,3,4,5].map(i=>`<i class="${i<buf.length?'on':''}"></i>`).join('')}
-function renderLock(msg){const m={set1:'Crea tu PIN de 6 números',set2:'Repite el PIN',enter:'Mete tu PIN'}[mode];lmsg(msg||m);dots();
+function dots(){$('ldots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<buf.length?'on':''}"></i>`).join('')}
+function renderLock(msg){const m={set1:'Crea tu PIN de 4 números',set2:'Repite el PIN',enter:'Mete tu PIN'}[mode];lmsg(msg||m);dots();
 $('lpad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-k="${k}" aria-label="${k==='⌫'?'Borrar':k}">${k}</button>`:'<span></span>').join('');
 $('lforg').innerHTML=(mode==='enter'&&LS.get('bets_fid',null)?'<button class="ghost" id="fid">Entrar con Face ID</button><br>':'')+(mode==='enter'?'¿Olvidaste el PIN? Pídele a Claude un enlace nuevo.':'Se guarda cifrado solo en este móvil.')}
 $('lforg').addEventListener('click',e=>{if(e.target.closest('#fid'))fidLogin()});
@@ -182,12 +182,12 @@ function shake(){const k=document.querySelector('.lk');k.classList.remove('shake
 async function submit(){const pin=buf;buf='';dots();
 if(mode==='set1'){first=pin;mode='set2';renderLock();return}
 if(mode==='set2'){if(pin!==first){mode='set1';renderLock('No coincide, prueba otra vez');shake();return}
-const salt=crypto.getRandomValues(new Uint8Array(16));const hash=await hashPin(pin,salt,150000);LS.set('mpin',{salt:b64(salt),hash,it:150000});unlock();return}
+const salt=crypto.getRandomValues(new Uint8Array(16));const hash=await hashPin(pin,salt,150000);LS.set('mpin',{salt:b64(salt),hash,it:150000,n:4});unlock();return}
 const f=fails();if(f.until>Date.now()){renderLock('Espera '+Math.ceil((f.until-Date.now())/1000)+' s');shake();return}
 const pd=LS.get('mpin',null);const h=await hashPin(pin,unb64(pd.salt),pd.it);
 if(h===pd.hash){LS.set('bets_fail',{n:0,until:0});unlock();return}
 const n=f.n+1;const wait=n>=5?Math.min(900,30*Math.pow(2,n-5)):0;LS.set('bets_fail',{n,until:wait?Date.now()+wait*1000:0});renderLock(wait?'Demasiados intentos. Espera '+wait+' s':'PIN incorrecto');shake()}
-$('lpad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k==='⌫'){buf=buf.slice(0,-1);dots();return}if(buf.length>=6)return;buf+=k;dots();if(buf.length===6)submit()});
+$('lpad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k==='⌫'){buf=buf.slice(0,-1);dots();return}if(buf.length>=4)return;buf+=k;dots();if(buf.length===4)submit()});
 async function fetchEnc(){try{const r=await fetch('data.enc.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const e=await r.json();LS.set('menc',e);return e}catch(e){return LS.get('menc',null)}}
 async function loadApp(){if(started)return;const key=LS.get('mk',null);
 if(!key){lmsg('Falta la clave. Abre el enlace completo que te pasó Claude.');$('lpad').innerHTML='';$('ldots').innerHTML='';return}
