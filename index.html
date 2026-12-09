@@ -205,7 +205,7 @@ body:not(.locked) .lock{display:none}
 <div id="claude" class="sec"></div><div id="info" class="sec"></div>
 </div>
 <div class="nav" id="nav"></div><div class="toast" id="toast"></div><div class="sheet-bg" id="sbg"><div class="sheet" id="sheet"></div></div>
-<script>var BUILD_ID="1796832591";(function(){function chk(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/BUILD_ID="(\d+)"/);if(m&&m[1]!==BUILD_ID){var k='bets_upd';if(sessionStorage.getItem(k)===m[1])return;sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}}
+<script>var BUILD_ID="1796832910";(function(){function chk(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/BUILD_ID="(\d+)"/);if(m&&m[1]!==BUILD_ID){var k='bets_upd';if(sessionStorage.getItem(k)===m[1])return;sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}}
 chk();window.__nextChk=Date.now()+300000;setInterval(function(){window.__nextChk=Date.now()+300000;chk()},300000)})()</script>
 <script>
 (function(){
@@ -350,7 +350,7 @@ let als=LS.get('als_v1',[]);
 const HOUSES5=['Bet365','bwin','Betfair','Winamax','Interwetten'];
 const agoTxt=ms=>{const m=Math.max(0,Math.round((Date.now()-ms)/60000));return m<1?'ahora':m<60?'hace '+m+' min':'hace '+Math.floor(m/60)+' h'};
 function cuotasSheet(t){const o=(D.odds||{})[t.j],H=(o&&o.houses)||{};const best=Math.max(0,...HOUSES5.map(h=>H[h]&&!H[h].ex?H[h].c:0));
-const rows=HOUSES5.map(h=>{const x=H[h];return x?`<div class="qr"><b>${h}${x.ex?' <small>(exchange)</small>':''}</b><span class="qc ${x.c>=t.min?'ok':''}">${cf(x.c.toFixed(2))}${x.c===best&&!x.ex?' <em>MEJOR</em>':''}</span><span class="mut">${cf(x.r.toFixed(2))}</span><span class="mut">${agoTxt(o.t)}</span></div>`:`<div class="qr off"><b>${h}</b><span>—</span><span></span><span class="mut">${h==='Interwetten'?'sin fuente · mírala tú':'no la tiene'}</span></div>`}).join('');
+const rows=HOUSES5.map(h=>{const x=H[h];return x?`<div class="qr"><b>${h}${x.ex?' <small>(exchange)</small>':''}</b><span class="qc ${x.c>=t.min?'ok':''}">${cf(x.c.toFixed(2))}${x.c===best&&!x.ex?' <em>MEJOR</em>':''}</span><span class="mut">${cf(x.r.toFixed(2))}</span><span class="mut">${agoTxt(o.t)}</span></div>`:`<div class="qr off"><b>${h}</b><span>—</span><span></span><span class="mut">no la tiene</span></div>`}).join('');
 const nota=!o?'Aún no he mirado las cuotas de este partido.':!o.fx?'Este partido no está en la fuente de cuotas (los ITF suelen faltar). Mira las casas tú.':'';
 sheet(`<h3 class="gta" style="color:var(--gold);-webkit-text-stroke:3px #000">Cuotas ahora</h3><div style="margin:4px 0 10px"><b>${esc(t.j)}</b> <span class="mut">vs ${esc(t.rival)}</span></div>${nota?`<div class="mut" style="margin-bottom:10px">${nota}</div>`:''}<div class="qh"><span>CASA</span><span>CUOTA</span><span>RIVAL</span><span></span></div>${rows}<div class="mut" style="font-size:13px;margin-top:10px">Recomendada ${cf(t.cuota.toFixed(2))} · mínimo ${cf(t.min.toFixed(2))} (en verde si llega)${o&&o.t?' · actualizado '+agoTxt(o.t):''}</div><div class="btns" style="grid-template-columns:1fr"><button class="no" data-close="1">Cerrar</button></div>`)}
 function alertsHTML(){const A=(D.alerts||[]).filter(a=>!als.includes(a.id)&&TODO.some(t=>t.j===a.j&&!hs[t.j])).slice(-6).reverse();if(!A.length)return '';
