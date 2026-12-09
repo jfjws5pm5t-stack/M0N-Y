@@ -140,7 +140,7 @@ body:not(.locked) .lock{display:none}
 <div id="hacer" class="sec"></div>
 <div id="apuestas" class="sec"></div>
 <div id="casas" class="sec"></div>
-<div id="claude" class="sec"></div>
+<div id="claude" class="sec"></div><div id="info" class="sec"></div>
 </div>
 <div class="nav" id="nav"></div><div class="toast" id="toast"></div><div class="sheet-bg" id="sbg"><div class="sheet" id="sheet"></div></div>
 <script>
@@ -227,8 +227,8 @@ function toast(m,undo){const t=$('toast');t.innerHTML=esc(m)+(undo?' <button id=
 function sheet(h){$('sheet').innerHTML=h;$('sbg').classList.add('on')}
 function closeSheet(){$('sbg').classList.remove('on')}
 $('sbg').addEventListener('click',e=>{if(e.target.id==='sbg'||e.target.closest('[data-close]'))closeSheet()});
-const IC={inicio:'<circle cx="12" cy="12" r="9"/><path d="M14.6 9.3A2.7 2.1 0 0 0 12 8c-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2 2.6.8 2.6 2-1.1 2-2.6 2a2.7 2.1 0 0 1-2.6-1.3M12 5.6V8M12 16v2.4"/>',hacer:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',apuestas:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',casas:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',claude:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'};
-const tabs=[['apuestas','Apuestas'],['hacer','Por hacer'],['inicio','Moneyy'],['casas','Casas'],];
+const IC={inicio:'<circle cx="12" cy="12" r="9"/><path d="M14.6 9.3A2.7 2.1 0 0 0 12 8c-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2 2.6.8 2.6 2-1.1 2-2.6 2a2.7 2.1 0 0 1-2.6-1.3M12 5.6V8M12 16v2.4"/>',hacer:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',apuestas:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',casas:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'};
+const tabs=[['apuestas','Apuestas'],['hacer','Por hacer'],['inicio','Moneyy'],['casas','Casas'],['info','Info']];
 $('nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}"><svg viewBox="0 0 24 24">${IC[t[0]]}</svg>${t[1]}</button>`).join('');
 function show(t){document.querySelectorAll('.sec').forEach(e=>e.classList.toggle('on',e.id===t));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('ttl').textContent=t==='inicio'?'Moneyy 💸':'Bets';window.scrollTo(0,0)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
@@ -361,7 +361,7 @@ $('sug').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.dataset.q)};
 // ---------- arranque
 hacer();sweep();alerta();
 setInterval(()=>{if(sweep())return;document.querySelectorAll('.cd[data-j]').forEach(el=>{const t=TODO.find(x=>x.j===el.dataset.j);const ms=t&&tOf(t);if(!ms)return;el.textContent=left(ms);el.className='cd '+lcls(ms)})},1000);
-const h0=(location.hash||'').slice(1);show(['inicio','hacer','apuestas','casas','claude'].includes(h0)?h0:'inicio');
+const h0=(location.hash||'').slice(1);show(['inicio','hacer','apuestas','casas','info'].includes(h0)?h0:'inicio');
 
 document.addEventListener('click',e=>{if(e.target.closest('button,.tap')&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}},true);
 
@@ -378,6 +378,45 @@ el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items
 el.onclick=()=>{sheet(`<h3 class="gta" style="color:var(--gold);-webkit-text-stroke:3px #000">Ayer ${AYER.slice(8)}/${AYER.slice(5,7)}</h3><div class="mut">${eur(p,1)} · ${bs.length} apuestas</div><div style="max-height:55vh;overflow:auto;margin-top:10px">${bs.map((b,i)=>`<button class="card tap" data-ay="${i}" style="width:100%;text-align:left;margin-bottom:8px;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px"><span style="min-width:0">${esc(b.p||'—')}<br><small class="mut">${esc(b.h)} · cuota ${cf(Number(b.c).toFixed(2))} · ${eur(b.i)}</small></span><b class="${cl(b.b)}">${b.e==='Nula'?'Nula':eur(b.b,1)}</b></div></button>`).join('')||'<div class="mut">Nada resuelto ayer.</div>'}</div>`);$('sheet').onclick=e=>{const x=e.target.closest('[data-ay]');if(x)detalle(bs[+x.dataset.ay])}}}
 ayerCard();
 
+
+// ---------- Info
+let infoSeed=0;
+function rnd(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function info(){const R=rnd([...TODAY].reduce((a,c)=>a*31+c.charCodeAt(0),7)+infoSeed*977);const pick=a=>a[Math.floor(R()*a.length)];
+const days=D.days.filter(d=>d[1]!==0);const last=n=>D.days.slice(-n).reduce((a,d)=>a+d[1],0);
+const ord=res.slice().sort((a,b)=>a.fe>b.fe?1:a.fe<b.fe?-1:0);
+let ws=0;for(let i=ord.length-1;i>=0&&ord[i].e==='Ganada';i--)ws++;let ls=0;for(let i=ord.length-1;i>=0&&ord[i].e==='Perdida';i--)ls++;
+let ds=0,dsg=0;for(let i=days.length-1;i>=0;i--){const sg=days[i][1]>0?1:-1;if(!dsg)dsg=sg;if(sg!==dsg)break;ds++}
+const best=days.reduce((a,b)=>b[1]>a[1]?b:a,days[0]),worst=days.reduce((a,b)=>b[1]<a[1]?b:a,days[0]);
+const hs2=D.houses.map(h=>{const r=res.filter(b=>b.h===h.n);const st=r.reduce((a,b)=>a+b.i,0),p=r.reduce((a,b)=>a+b.b,0);return{n:h.n,p,roi:st?p/st:0,k:r.length}}).filter(x=>x.k>5);
+const bH=hs2.slice().sort((a,b)=>b.roi-a.roi)[0],wH=hs2.slice().sort((a,b)=>a.roi-b.roi)[0];
+const bk=[['menos de 1,60',0,1.6],['entre 1,60 y 1,90',1.6,1.9],['entre 1,90 y 2,30',1.9,2.3],['más de 2,30',2.3,99]].map(([l,a,z])=>{const bb=res.filter(b=>b.c>=a&&b.c<z);const s2=bb.reduce((x,y)=>x+y.i,0),p2=bb.reduce((x,y)=>x+y.b,0);return{l,k:bb.length,p:p2,roi:s2?p2/s2:0}}).filter(x=>x.k>10);
+const bB=bk.slice().sort((a,b)=>b.roi-a.roi)[0],wB=bk.slice().sort((a,b)=>a.roi-b.roi)[0];
+const pe=pendAll(),pen=pe.reduce((a,b)=>a+b.i,0);const ph={};pe.forEach(b=>ph[b.h]=(ph[b.h]||0)+b.i);const top=Object.entries(ph).sort((a,b)=>b[1]-a[1])[0];
+const wd=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];const wg={};days.forEach(d=>{const k=new Date(d[0]+'T12:00:00').getDay();wg[k]=(wg[k]||0)+d[1]});const bw=Object.entries(wg).sort((a,b)=>b[1]-a[1])[0],ww=Object.entries(wg).sort((a,b)=>a[1]-b[1])[0];
+const hit=G/res.length,avg=prof/res.length,y=dayB(AYER),t=dayB(TODAY);
+const C=[];
+if(ws>=3)C.push(['🔥','Racha',pick([`Llevas ${ws} apuestas ganadas seguidas. Esto ya es un sitio de culto.`,`${ws} ganadas del tirón. Que no te lo tengan que pedir dos veces: sigue con cabeza.`])]);
+else if(ls>=3)C.push(['🧊','Racha',pick([`${ls} perdidas seguidas. Respira: es varianza, no es el fin. No subas el stake para recuperar.`,`Mala racha de ${ls}. Lo único que no puedes hacer es apostar más de la cuenta ahora.`])]);
+if(dsg>0&&ds>=2)C.push(['📈','Días',`Llevas ${ds} días seguidos en verde. ${pick(['Flipas.','Esto va fino.','Que no se te suba a la cabeza.'])}`]);
+else if(dsg<0&&ds>=2)C.push(['📉','Días',`${ds} días seguidos en rojo. Repasa si estás cubriendo todo bien y sigue el plan.`]);
+C.push(['💸','Dinero',pick([`En los últimos 3 días has ${last(3)>=0?'ganado':'perdido'} ${eur0(Math.abs(last(3)))}. ${last(3)>=0?'Mola.':'Toca aguantar.'}`,`Esta semana llevas ${eur0(last(7))}. ${last(7)>0?'Va bien.':'No pasa nada, es un maratón.'}`,`Ayer cerraste con ${eur0(y)}${y>200?'. Pedazo de día.':y<0?'. Mañana será otro.':'.'}`])]);
+C.push(['🏆','Récord',`Tu mejor día fue el ${best[0].slice(8)}/${best[0].slice(5,7)} con ${eur0(best[1])}. El peor, el ${worst[0].slice(8)}/${worst[0].slice(5,7)} con ${eur0(worst[1])}. Es lo que hay.`]);
+C.push(['📊','Info',`Llevas ${res.length} apuestas resueltas: ${G} ganadas (${(hit*100).toFixed(0)}%). Ganas de media ${eur(avg,1)} por apuesta.`]);
+if(bH&&wH&&bH.n!==wH.n)C.push(['🏠','Casas',`${bH.n} es tu casa estrella (ROI ${pct(bH.roi)}). ${wH.n} es la que menos rinde (${pct(wH.roi)})${wH.roi>0?', aunque sigue en verde':''}.`]);
+if(bB&&wB&&bB.l!==wB.l){C.push(['🎯','Cuotas',`Con cuotas ${bB.l} sacas ${pct(bB.roi)} de ROI. Con cuotas ${wB.l}, ${pct(wB.roi)}.`]);
+if(wB.roi<0)C.push(['🧐','Crítica',`Las apuestas con cuota ${wB.l} te pierden dinero (${eur0(wB.p)} en ${wB.k}). Si puedes, no las rellenes al máximo y prioriza las demás.`])}
+if(top&&pen>0)C.push(['⚖️','Crítica',`Tienes ${eur0(pen)} en juego y ${eur0(top[1])} (${Math.round(top[1]/pen*100)}%) están en ${top[0]}. Si algo falla ahí, te pilla todo. Reparte más entre casas.`]);
+if(hit<0.55)C.push(['🧠','Crítica',`Aciertas un ${(hit*100).toFixed(0)}%: poco más de la mitad. Lo que te hace ganar es la cuota media, no el acierto. No te fíes de una racha buena.`]);
+if(bw&&ww&&bw[0]!==ww[0])C.push(['📅','Curioso',`Tu mejor día de la semana es el ${wd[bw[0]]} y el peor el ${wd[ww[0]]}. No hagas nada con esto, pero queda curioso.`]);
+C.push(['💵','Curioso',pick([`Tu beneficio total (${eur0(TOTAL)}) son ${Math.floor(TOTAL/50)} billetes de 50. Dan para un buen montón.`,`Con tu beneficio de ${eur0(TOTAL)} te da para ${Math.floor(TOTAL/1.5)} cafés. Por si te apetece.`,`ROI del ${pct(roi)}: por cada 100 € apostados, sacas ${(roi*100).toFixed(0)} €. Mejor que casi cualquier otra cosa.`])]);
+const faltaT=TODO.filter(t=>!hs[t.j]).reduce((a,t)=>a+falta(t),0);
+C.push(['⏰','Aviso',faltaT>0?`Te faltan ${eur0(faltaT)} por meter en las apuestas de hoy. Mira Por hacer y no los dejes para el último momento.`:'Hoy ya lo tienes todo hecho. Descansa.']);
+C.push(['🎲','Ánimo',pick(['Gestionar la banca es lo que separa a los que duran de los que se queman. Tú vas bien.','Lo importante no es acertar hoy, es hacer lo mismo cien veces.','Nunca apuestes lo que no puedas perder. Y no persigas pérdidas.'])]);
+for(let i=C.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[C[i],C[j]]=[C[j],C[i]]}
+$('info').innerHTML=`<div class="card"><div class="lbl">Info y comentarios</div><div class="mut" style="font-size:15px;margin-top:4px">Se recalcula con tus datos. Toca para otra tanda.</div><button class="btn" id="rinfo" style="margin-top:10px">Otra tanda</button></div>`+C.map(c=>`<div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:flex-start"><div style="font-size:28px;line-height:1">${c[0]}</div><div style="min-width:0"><div class="lbl">${c[1]}</div><div style="margin-top:4px;line-height:1.4">${c[2]}</div></div></div>`).join('');
+$('rinfo').onclick=()=>{infoSeed++;info();window.scrollTo(0,0)}}
+info();
 
 
 let sT=null,sLast='';
