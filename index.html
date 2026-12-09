@@ -200,11 +200,10 @@ ver=enc.iv;started=true;const s=document.createElement('script');s.text=$('appjs
 function unlock(){booted=true;document.body.classList.remove('locked');try{sessionStorage.setItem(SESS,String(Date.now()))}catch(e){}loadApp()}
 function relock(){try{sessionStorage.removeItem(SESS)}catch(e){}document.body.classList.add('locked');mode='enter';buf='';renderLock()}
 let hiddenAt=0;document.addEventListener('visibilitychange',async()=>{if(document.hidden){hiddenAt=Date.now();return}
-if(hiddenAt&&Date.now()-hiddenAt>UNLOCK_MS){relock();return}
 if(started){const e=await fetchEnc();if(e&&e.iv!==ver)location.reload()}});
 document.addEventListener('pointerdown',()=>{if(!document.body.classList.contains('locked')){try{sessionStorage.setItem(SESS,String(Date.now()))}catch(e){}}},true);
 let sess=0;try{sess=+(sessionStorage.getItem(SESS)||0)}catch(e){}
-if(LS.get('mpin',null)){if(sess&&Date.now()-sess<UNLOCK_MS)unlock();else{mode='enter';renderLock();if(LS.get('bets_fid',null))setTimeout(fidLogin,400)}}else{mode='set1';renderLock()}
+if(LS.get('mpin',null)){if(sess)unlock();else{mode='enter';renderLock();if(LS.get('bets_fid',null))setTimeout(fidLogin,400)}}else{mode='set1';renderLock()}
 })();
 </script>
 <script type="text/plain" id="appjs">
