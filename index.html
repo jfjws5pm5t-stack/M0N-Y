@@ -374,5 +374,16 @@ el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items
 el.onclick=()=>{sheet(`<h3 class="gta" style="color:var(--gold);-webkit-text-stroke:3px #000">Ayer ${AYER.slice(8)}/${AYER.slice(5,7)}</h3><div class="mut">${eur(p,1)} · ${bs.length} apuestas</div><div style="max-height:55vh;overflow:auto;margin-top:10px">${bs.map((b,i)=>`<button class="card tap" data-ay="${i}" style="width:100%;text-align:left;margin-bottom:8px;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px"><span style="min-width:0">${esc(b.p||'—')}<br><small class="mut">${esc(b.h)} · cuota ${cf(Number(b.c).toFixed(2))} · ${eur(b.i)}</small></span><b class="${cl(b.b)}">${b.e==='Nula'?'Nula':eur(b.b,1)}</b></div></button>`).join('')||'<div class="mut">Nada resuelto ayer.</div>'}</div>`);$('sheet').onclick=e=>{const x=e.target.closest('[data-ay]');if(x)detalle(bs[+x.dataset.ay])}}}
 ayerCard();
 
+
+
+let sT=null,sLast='';
+function syncOut(){clearTimeout(sT);sT=setTimeout(async()=>{try{const kk=LS.get('mk',null);if(!kk||!D.topic)return;const list=mine.filter(x=>x.j).slice(0,15);const pl=JSON.stringify({mine:list});if(pl===sLast||(!list.length&&!sLast))return;sLast=pl;
+const x=kk.replace(/-/g,'+').replace(/_/g,'/');const raw=Uint8Array.from(atob(x+'==='.slice((x.length+3)%4)),c=>c.charCodeAt(0));
+const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);const iv=crypto.getRandomValues(new Uint8Array(12));
+const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify({ts:Date.now(),mine:list}))));
+const all=new Uint8Array(12+ct.length);all.set(iv);all.set(ct,12);let bin='';all.forEach(v=>bin+=String.fromCharCode(v));
+await fetch('https://ntfy.sh/'+D.topic,{method:'POST',body:btoa(bin),headers:{'Content-Type':'text/plain'}})}catch(e){sLast=''}},800)}
+{const _sv=save;save=function(){_sv();syncOut()}}
+setTimeout(syncOut,2500);
 </script>
 </body></html>
