@@ -431,10 +431,10 @@ info();
 
 
 let sT=null,sLast='';
-function syncOut(){clearTimeout(sT);sT=setTimeout(async()=>{try{const kk=LS.get('mk',null);if(!kk||!D.topic)return;const list=mine.filter(x=>x.j).slice(0,15);const pl=JSON.stringify({mine:list});if(pl===sLast||(!list.length&&!sLast))return;sLast=pl;
+function syncOut(){clearTimeout(sT);sT=setTimeout(async()=>{try{const kk=LS.get('mk',null);if(!kk||!D.topic)return;const list=mine.filter(x=>x.j).slice(0,15);const pl=JSON.stringify({mine:list,hs});if(pl===sLast||(!list.length&&!Object.keys(hs).length&&!sLast))return;sLast=pl;
 const x=kk.replace(/-/g,'+').replace(/_/g,'/');const raw=Uint8Array.from(atob(x+'==='.slice((x.length+3)%4)),c=>c.charCodeAt(0));
 const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);const iv=crypto.getRandomValues(new Uint8Array(12));
-const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify({ts:Date.now(),mine:list}))));
+const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify({ts:Date.now(),mine:list,hs}))));
 const all=new Uint8Array(12+ct.length);all.set(iv);all.set(ct,12);let bin='';all.forEach(v=>bin+=String.fromCharCode(v));
 await fetch('https://ntfy.sh/'+D.topic,{method:'POST',body:btoa(bin),headers:{'Content-Type':'text/plain'}})}catch(e){sLast=''}},800)}
 {const _sv=save;save=function(){_sv();syncOut()}}
